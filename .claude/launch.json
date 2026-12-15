@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"lineup","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","8817","--directory","."],"port":8817}]}

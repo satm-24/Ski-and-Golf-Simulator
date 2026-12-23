@@ -73,12 +73,41 @@ input[type=range]{width:100%;accent-color:var(--mode);min-height:30px}
 @media(max-width:900px){body{overflow:hidden}.vs{grid-template-columns:repeat(2,minmax(0,1fr))}#venue{grid-template-columns:1fr;grid-template-rows:auto 40% minmax(0,1fr)}#side{border:0}#venue>header p{display:none}}
 @media(max-height:480px){#tip{max-width:min(380px,44%);font-size:15.5px;top:8px}}
 @media(max-width:560px){.vs{grid-template-columns:1fr}.v{aspect-ratio:5/2.6}#shot{right:12px;bottom:max(24px,env(safe-area-inset-bottom));justify-content:space-between}#shot .c{min-width:0;font-size:16px;flex:1}#swing{bottom:108px;right:14px;width:112px;height:112px}#mini{width:92px;height:92px}#tl{max-width:calc(100% - 190px);padding:8px 11px}#tl b{font-size:15px}#tl span{font-size:12.5px}#tip{font-size:15.5px;top:21%}.holes{grid-template-columns:repeat(6,minmax(0,1fr))}#shot button.opt{display:none}}
-@media(prefers-reduced-motion:reduce){.v img{transition:none}.v:hover img{transform:none}}
+/* switches: one line, state in words is not needed because the knob shows it */
+.sw{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;width:100%;border:0;background:none;text-align:left;padding:10px 0;min-height:44px;font-weight:800}.sw small{font-weight:600;font-size:13.5px;color:var(--mut)}.sw i{grid-row:1/3;grid-column:2;width:46px;height:27px;border-radius:14px;background:light-dark(#b9c6cf,#3a4a57);position:relative;transition:background .18s}.sw i:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;left:3px;top:3px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}.sw[aria-checked=true] i{background:var(--mode)}.sw[aria-checked=true] i:after{transform:translateX(19px)}
+/* the gear on the venue panel */
+.kit{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;width:100%;border:0;border-radius:12px;background:var(--chip);text-align:left;padding:10px 14px 10px 10px;margin-top:10px;min-height:60px}.kit canvas{width:132px;height:44px;display:block}.kit b{display:block;line-height:1.15}.kit small{color:var(--mut);font-size:13.5px}.kit u{font-weight:800;font-size:14.5px;text-underline-offset:3px}
+/* racing line legend, HUD */
+#leg{left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 80px);background:var(--glass);text-shadow:none;border-radius:12px;padding:8px 14px 8px 10px;display:grid;gap:3px;font-weight:700;font-size:14.5px;transition:opacity .4s}#leg span{display:flex;align-items:center;gap:9px}#leg svg{width:22px;height:14px}.ic[aria-pressed=false]{opacity:.62}
+/* patrol scene */
+#cine{position:absolute;inset:0;pointer-events:none;color:#fff;overflow:hidden}#cine>i{position:absolute;left:0;right:0;height:11%;background:#000;transition:transform .7s cubic-bezier(.2,.7,.2,1)}#cine>i:nth-of-type(1){top:0;transform:translateY(-101%)}#cine>i:nth-of-type(2){bottom:0;transform:translateY(101%)}#cine.on>i{transform:none}#cF{position:absolute;inset:0;background:#000;opacity:0}#cS{position:absolute;left:50%;bottom:calc(11% + 18px);transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;font-weight:800;font-size:clamp(18px,2.4vw,27px);line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.8);text-wrap:balance;transition:opacity .3s}#cK{position:absolute;right:18px;bottom:calc(5.5% - 10px);font-size:14px;font-weight:600;opacity:0;transition:opacity .4s .8s}#cine.on #cK{opacity:.75}
+body.cine :is(.hud,#tr,#pads){display:none!important}
+/* gear room: your options standing in the snow outside the lodge */
+#gear{position:absolute;inset:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) 430px;background:var(--pan);--sky:light-dark(#8fbfe3,#0c1c2c);--sky2:light-dark(#dfeefa,#23435c);--glow:light-dark(#ffe9c4,#3d5f73);--r1:light-dark(#a9c4da,#1f3a50);--r2:light-dark(#7f9fba,#172c3e);--fir:light-dark(#2f4f4b,#0c1a22);--snow:light-dark(#f7fbff,#3f566a);--snow2:light-dark(#d5e3ef,#2b3e4f);--wood:#8a5a34;--wood2:#5f3b20}
+#gS{position:relative;overflow:hidden;background:radial-gradient(90% 60% at 70% 72%,var(--glow),transparent 70%),linear-gradient(var(--sky),var(--sky2) 70%);display:flex;flex-direction:column}
+#gS>svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%}
+#gH{position:relative;z-index:3;padding:max(24px,4vh) 28px 0;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;color:light-dark(#10212f,#f2f7fb)}#gH h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin-right:auto}#gH .seg{background:light-dark(rgba(255,255,255,.72),rgba(8,18,27,.6));min-width:250px}
+#rack{position:relative;flex:1;margin-top:8px;display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,1.6vw,26px);padding:0 26px 4.5vh}
+#rack:before,#rack:after{content:"";position:absolute;left:5%;right:5%;height:17px;border-radius:9px;background:linear-gradient(#b57e4e,var(--wood) 45%,var(--wood2));box-shadow:0 5px 9px rgba(20,30,40,.28)}#rack:before{bottom:calc(4.5vh + 64px + var(--rh)*.6)}#rack:after{bottom:calc(4.5vh + 64px + var(--rh)*.17)}
+#rack button{position:relative;z-index:1;flex:0 1 auto;border:0;background:none;padding:0;display:grid;justify-items:center;border-radius:12px}
+#rack canvas{display:block;position:relative;z-index:1;transition:transform .42s cubic-bezier(.2,1.3,.4,1),filter .3s;transform-origin:50% 100%;filter:drop-shadow(5px 6px 3px rgba(15,30,45,.3))}
+#rack button:hover canvas{transform:translateY(-7px)}#rack button[aria-checked=true] canvas{transform:translateY(-24px) scale(1.07);filter:drop-shadow(12px 18px 9px rgba(15,30,45,.36))}
+#rack .drift{position:relative;z-index:2;width:calc(100% + 34px);height:30px;margin:-17px -17px 0;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(var(--snow),var(--snow) 40%,transparent)}
+#rack b{position:relative;z-index:2;height:51px;margin-top:0;display:grid;place-items:center;text-align:center;font-size:14.5px;line-height:1.1;max-width:116px;color:light-dark(#10212f,#eef5fa)}#rack b span{padding:6px 10px 5px;border-radius:7px;transition:background .2s,color .2s}#rack button[aria-checked=true] b span{background:var(--ski);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 3px 8px rgba(10,30,60,.25)}
+#gear.in #rack canvas{animation:drop .62s cubic-bezier(.2,.9,.3,1.12) backwards;animation-delay:calc(var(--i)*70ms + 120ms)}@keyframes drop{from{transform:translateY(-105%) rotate(2deg)}}
+#gP{overflow:auto;padding:24px 26px 0;display:flex;flex-direction:column;border-left:1px solid var(--line)}#gP>*{flex:none}#gP h3{font-size:27px}#gP .lv{color:var(--mut);font-weight:600;font-size:14.5px;margin-top:3px}
+#gB{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center;margin:12px 0 2px;font-size:14.5px;font-weight:600}#gB i{height:9px;border-radius:5px;background:var(--chip);overflow:hidden;display:block}#gB i:after{content:"";display:block;height:100%;width:calc(var(--v)*10%);border-radius:5px;background:var(--mode);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+#gV{display:block;width:100%;height:auto;margin:10px 0 0}#gV+.f{margin-top:8px}#gV path{transition:d .35s cubic-bezier(.2,.8,.3,1)}#gF .seg button{display:grid;justify-items:center;gap:1px;flex:1 1 0;padding:7px 4px 5px;font-size:13.5px;line-height:1.15}#gF svg{width:52px;height:14px}
+.dots{display:flex;gap:9px;flex-wrap:wrap}.dots button{width:38px;height:38px;border-radius:50%;border:3px solid var(--pan);background:linear-gradient(135deg,var(--a) 50%,var(--b,var(--a)) 50%);box-shadow:0 0 0 1px var(--line);padding:0}.dots button[aria-checked=true]{box-shadow:0 0 0 3px var(--mt)}
+#gD{position:sticky;bottom:0;z-index:2;background:linear-gradient(transparent,var(--pan) 18px);padding:26px 26px 18px;margin:auto -26px 0;display:grid;gap:4px}#gD .btn{min-height:52px;font-size:18px}#gD .lk{border:0;background:none;color:var(--mut);font-weight:700;min-height:40px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){#gear{grid-template-columns:1fr;grid-template-rows:minmax(300px,46%) minmax(0,1fr)}#gP{border:0;padding:16px 18px 0}#gH{padding:14px 16px 0;gap:8px}#gH h2{font-size:23px}#gH .seg{min-width:200px}#gH .seg button{min-height:34px}#rack{padding:0 16px 4px;overflow-x:auto;overflow-y:hidden;justify-content:safe center;gap:12px;scroll-snap-type:x proximity}#rack button{scroll-snap-align:center}#rack:before,#rack:after{display:none}#rack b{font-size:13px;height:42px;min-width:58px}#rack b span{padding:5px 7px 4px}#gD{padding:18px 18px 14px;margin:auto -18px 0}#gear .f{margin-top:14px}}
+@media(max-width:560px){#leg{top:calc(max(14px,env(safe-area-inset-top)) + 66px);font-size:12.5px;padding:6px 11px 6px 8px}.kit{grid-template-columns:96px 1fr auto}.kit canvas{width:96px;height:32px}}
+@media(prefers-reduced-motion:reduce){.v img,#rack canvas,.sw i,.sw i:after,#cine>i,#gB i:after,#gV path{transition:none}.v:hover img{transform:none}#gear.in #rack canvas{animation:none}}
 </style>
 </head>
 <body data-mode="ski">
 <main id="home">
-  <header><h1>Lineup</h1><button type="button" class="btn" id="profBtn">Your profile</button></header>
+  <header><h1>Lineup</h1><button type="button" class="btn" id="gearBtn">Your gear</button><button type="button" class="btn" id="profBtn">Your profile</button></header>
   <section><h2>Ski and ride</h2><div class="vs" id="vSki"></div></section>
   <section><h2>Golf</h2><div class="vs" id="vGolf"></div></section>
   <p class="foot">Trails, holes and buildings © OpenStreetMap contributors, ODbL. Elevation and imagery: U.S. Geological Survey. People: Microsoft Rocketbox, MIT. Not affiliated with any resort or club. A game, not a safety guide.</p>
@@ -91,7 +120,8 @@ input[type=range]{width:100%;accent-color:var(--mode);min-height:30px}
 <div id="play" hidden>
   <div id="view"></div>
   <div id="tl" class="hud"></div>
-  <div id="tr"><div class="col"><button type="button" class="ic" id="pauseB" aria-label="Pause and settings"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button><button type="button" class="ic" id="sndB" aria-label="Sound"></button></div><canvas id="mini" width="296" height="296" aria-hidden="true"></canvas></div>
+  <div id="tr"><div class="col"><button type="button" class="ic" id="pauseB" aria-label="Pause and settings"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button><button type="button" class="ic" id="sndB" aria-label="Sound"></button><button type="button" class="ic" id="lineB" aria-label="Racing line"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l6 6.500v3.800l-6-6-6 6V8.500zM12 9.200l6 6.500v3.800l-6-6-6 6v-3.800zM12 16.500l4 4.300h-8z"/></svg></button></div><canvas id="mini" width="296" height="296" aria-hidden="true"></canvas></div>
+  <div id="leg" class="hud" style="opacity:0"><span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h6l5 6-5 6H1l5-6zM10 1h6l5 6-5 6h-6l5-6z" fill="#2b83ff"/></svg>Hold your speed</span><span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h6l5 6-5 6H1l5-6zM10 1h6l5 6-5 6h-6l5-6z" fill="#ff8a12"/></svg>Slow down</span><span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1h6l5 6-5 6H1l5-6zM10 1h6l5 6-5 6h-6l5-6z" fill="#f0222c"/></svg>Stop</span></div>
   <div id="speed" class="hud"></div>
   <div id="tip" class="hud" role="status" style="opacity:0"></div>
   <div id="keys" class="hud"></div>
@@ -99,9 +129,22 @@ input[type=range]{width:100%;accent-color:var(--mode);min-height:30px}
   <div id="shot" hidden></div>
   <button type="button" id="swing" hidden aria-label="Hold to swing"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="48" fill="var(--hot)"/><circle cx="66" cy="66" r="58" fill="none" stroke="rgba(12,22,31,.6)" stroke-width="13"/><path id="mArc" fill="none" stroke="#fff" stroke-width="13"/><path id="mGood" fill="none" stroke="#59e08b" stroke-width="13"/><path id="mTick" stroke="#fff" stroke-width="5"/></svg><span id="swT"></span></button>
   <p id="attr" class="hud"></p>
+  <div id="cine" hidden><i></i><i></i><p id="cS" role="status" style="opacity:0"></p><p id="cK"></p><div id="cF"></div></div>
   <div id="pop" hidden></div>
 </div>
 <div id="load" hidden><h2 id="lN"></h2><div id="bar"><i></i></div><p id="lT"></p></div>
+<div id="gear" role="dialog" aria-modal="true" aria-labelledby="gT" hidden>
+  <div id="gS"><svg id="gA" preserveAspectRatio="none" viewBox="0 0 1000 700" aria-hidden="true"></svg><div id="gH"><h2 id="gT"></h2><div class="seg" id="gK"></div></div><div id="rack" role="radiogroup" aria-label="Type"></div></div>
+  <div id="gP"><h3 id="gN"></h3><p class="lv" id="gL"></p><p class="note" id="gX"></p>
+    <div id="gB"></div>
+    <svg id="gV" viewBox="0 0 380 74" role="img" aria-label="Side view of the bend"></svg>
+    <div class="f" id="gF"><span class="l">Bend <b id="gFs"></b></span><div class="seg" id="gFb"></div><p class="cap" id="gFx" style="margin-top:7px;min-height:38px"></p></div>
+    <div class="f"><span class="l">Length <b id="gLn"></b></span><div class="seg" id="gLb"></div></div>
+    <div class="f" id="gSt"><span class="l">Front foot</span><div class="seg" id="gSb"></div></div>
+    <div class="f"><span class="l">Top sheet</span><div class="dots" id="gC" role="radiogroup" aria-label="Top sheet colour"></div></div>
+    <div class="f"><span class="l">Jacket</span><div class="dots" id="gJ" role="radiogroup" aria-label="Jacket colour"></div></div>
+    <div id="gD"><button type="button" class="btn go" id="gOk">Save my setup</button><button type="button" class="lk" id="gNo">I am only here for golf</button></div></div>
+</div>
 <div id="prof" hidden>
   <form id="pform"><h2>Your profile</h2><p class="cap">Sets body size, speeds and club distances. Saved on this device.</p>
     <div class="f"><label class="l" for="pH">Height <b id="pHv"></b></label><input type="range" id="pH" min="54" max="80" step="1"></div>
@@ -118,10 +161,14 @@ input[type=range]{width:100%;accent-color:var(--mode);min-height:30px}
 <script src="src/terrain.js"></script>
 <script src="src/forest.js"></script>
 <script src="src/props.js"></script>
+<script src="src/gear.js"></script>
 <script src="src/people.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/ski.js"></script>
+<script src="src/line.js"></script>
+<script src="src/patrol.js"></script>
 <script src="src/golf.js"></script>
+<script src="src/rack.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

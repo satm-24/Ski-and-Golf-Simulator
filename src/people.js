@@ -10,9 +10,9 @@ async function loadPeople(){const bin=(s,T)=>{const b=atob(s),u=new Uint8Array(b
     g.setIndex(new THREE.BufferAttribute(all,1));g.userData.keep=true;
     const rest=d.rest.map(r=>v3(...r)),B={};d.bones.forEach((b,i)=>B[b]=i);
     PEOPLE[n]={g,tx:{body,bodyN,head,hair},rest,parent:d.parent,names:d.bones,B,off:rest.map((r,i)=>d.parent[i]<0?r.clone():r.clone().sub(rest[d.parent[i]])),grip:Object.fromEntries(Object.entries(d.grip).map(([s,q])=>[s,{c:v3(...q.c),k:v3(...q.k),n:v3(...q.n)}]))}}))}
-function person(n){const D=PEOPLE[n],T=D.tx,m=(map,o)=>new THREE.MeshStandardMaterial({map,roughness:.82,skinning:true,...o});
+function person(n,skin){const D=PEOPLE[n],T=D.tx,m=(map,o)=>new THREE.MeshStandardMaterial({map,roughness:.82,skinning:true,...o});
   const bones=D.names.map(()=>new THREE.Bone());bones.forEach((b,i)=>{b.position.copy(D.off[i]);if(D.parent[i]>=0)bones[D.parent[i]].add(b)});
-  const mesh=new THREE.SkinnedMesh(D.g,[m(T.body,{normalMap:T.bodyN}),m(T.head,{roughness:.6}),m(T.hair,{alphaTest:.35,roughness:1})]);
+  const mesh=new THREE.SkinnedMesh(D.g,[m(skin||T.body,{normalMap:T.bodyN}),m(T.head,{roughness:.6}),m(T.hair,{alphaTest:.35,roughness:1})]);
   mesh.add(bones[0]);mesh.bind(new THREE.Skeleton(bones,D.rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z))),new THREE.Matrix4());mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
   return{D,bones,mesh,q:D.names.map(()=>new THREE.Quaternion()),p:D.names.map(()=>v3())}}
 /* rotation that carries axis a (with side axis b) onto A (with B) */
@@ -32,12 +32,19 @@ function posePerson(u,o){const D=u.D,B=D.B,R=D.rest;
 /* something carried by a hand: follows the grip, local -y runs down the shaft */
 function handHold(u,s,o){const G=u.D.grip[s];o.position.copy(G.c).sub(u.D.rest[u.D.B[s+'_Hand']]);o.quaternion.copy(frameQ(v3(0,-1,0),HX,G.k,G.n));u.bones[u.D.B[s+'_Hand']].add(o);return o}
 
-/* sidecut, rockered planks shared by the model rider */
-function plank(w,t,L,tip,cut,both){const g=new THREE.BoxGeometry(w,t,L,6,1,48),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),a=Math.abs(z)/(L/2),e=Math.max(0,(a-.82)/.18);
-    p.setX(i,p.getX(i)*(1+cut*a*a)*Math.sqrt(Math.max(.02,1-e*e*.96)));if(both||z>0)p.setY(i,p.getY(i)+e*e*tip)}g.computeVertexNormals();return g}
-function makeSkier(board){const g=new THREE.Group(),u=person('skier'),per=new THREE.Group();g.rotation.order='YXZ';per.add(u.mesh);g.add(per);
+/* the model wears a red jacket: recolour it for the player, or turn it into a patrol uniform. Cached, one canvas per look */
+const SKINS={};function jacket(k){if(SKINS[k])return SKINS[k];const im=PEOPLE.skier.tx.body.image,w=im.width,h=im.height,[cv,g]=cnv(w,h),pt=k==='patrol',[,hue,sg,lg]=JKT[k]||JKT.red;g.drawImage(im,0,0);
+  if(pt||hue!=null){const D=g.getImageData(0,0,w,h),d=D.data,f=(n,H,S,L)=>{const q=(n+H/30)%12;return L-S*Math.min(L,1-L)*Math.max(-1,Math.min(q-3,9-q,1))};
+    for(let i=0;i<d.length;i+=4){const r=d[i],G=d[i+1],b=d[i+2],mx=Math.max(r,G,b),mn=Math.min(r,G,b),c=mx-mn;if(r===mx&&c>26&&c>mx*.36&&b<r*.62){if(pt){d[i]=Math.min(255,r*1.12+6);d[i+1]=G*.62;d[i+2]=b*.66;continue}const L=(mx+mn)/510*lg,S=clamp(c/(mx+mn)*sg,0,1);d[i]=255*f(0,hue,S,L);d[i+1]=255*f(8,hue,S,L);d[i+2]=255*f(4,hue,S,L)}
+      else if(pt&&b===mx&&c>8){const l=(r+G+b)/3*.62;d[i]=l;d[i+1]=l;d[i+2]=l*1.04}}
+    g.putImageData(D,0,0)}
+  if(pt){const X=(x,y,s)=>{x*=w;y*=h;s*=w;g.fillStyle='#fbfbf9';g.fillRect(x-s/6,y-s/2,s/3,s);g.fillRect(x-s/2,y-s/6,s,s/3)},Tx=(t,x,y,s)=>{g.font=`800 ${s*w}px Overpass, Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.save();g.translate(x*w,y*h);g.rotate(Math.PI);/* the back panel is upside down in this texture */g.fillText(t,0,0);g.restore()};X(.5,.262,.115);Tx('SKI PATROL',.5,.345,.024);X(.548,.545,.04)}
+  const t=ctex(cv);t.anisotropy=ANI;t.keep=true;return SKINS[k]=t}
+
+/* G: gear from gearOf(). look: {jkt, stance} */
+function makeSkier(G,look={}){const g=new THREE.Group(),u=person('skier',jacket(look.jkt||'red')),per=new THREE.Group(),spin=new THREE.Group(),board=G.board;g.rotation.order='YXZ';per.add(u.mesh);spin.add(per);g.add(spin);
   const add=(geo,m,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
-  const dark=std(0x121519,{roughness:.5}),shell=std(0xe9edf1,{roughness:.28,side:THREE.DoubleSide}),lens=std(0xff8a1e,{roughness:.06,metalness:.95,envMapIntensity:1.7,side:THREE.DoubleSide}),top=std(0x174f97,{roughness:.22,metalness:.1}),metal=std(0xb9c0c8,{roughness:.3,metalness:.8});
+  const pt=look.jkt==='patrol',dark=std(0x121519,{roughness:.5}),shell=std(pt?0xb81e24:0xe9edf1,{roughness:.28,side:THREE.DoubleSide}),lens=std(pt?0x39414a:0xff8a1e,{roughness:.06,metalness:.95,envMapIntensity:1.7,side:THREE.DoubleSide}),metal=std(0xb9c0c8,{roughness:.3,metalness:.8});
   /* helmet: ellipsoid shell with the face cut out, a dark liner inside, goggles and strap */
   const H=g.userData.helmet=new THREE.Group();H.position.set(0,.1,.012);H.rotation.x=-.06;u.bones[u.D.B.Head].add(H);
   const cap=(r,keep)=>{const s=new THREE.SphereGeometry(1,44,32),p=s.attributes.position,ix=s.index.array,o=[];for(let i=0;i<ix.length;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(ix[i+k])/3;y+=p.getY(ix[i+k])/3;z+=p.getZ(ix[i+k])/3}if(keep(x,y,z))o.push(ix[i],ix[i+1],ix[i+2])}s.setIndex(o);s.scale(...r);s.computeVertexNormals();return s};
@@ -45,25 +52,35 @@ function makeSkier(board){const g=new THREE.Group(),u=person('skier'),per=new TH
   const gog=(r,x0,y0,y1)=>cap(r,(x,y,z)=>z>0&&Math.abs(x)<x0&&y>y0&&y<y1);
   add(gog([.1,.13,.128],.9,-.22,.42),dark,H);add(gog([.1,.131,.134],.8,-.14,.34),lens,H);
   const st=add(new THREE.CylinderGeometry(1,1,.034,36,1,true,.95,Math.PI*2-1.9),dark,H,0,.014,0);st.scale.set(.1145,1,.134);
-  g.userData.planks={};
-  if(board){const sg=P.stance==='goofy'?1:-1,hb=std(0x2a2f36,{side:THREE.DoubleSide});per.rotation.y=sg*Math.PI/2*.94;g.userData.deck=add(plank(.25,.022,1.56,.1,.16,true),top,g,0,.02,0);
-    for(const s of[-1,1]){const b=add(new THREE.BoxGeometry(.2,.02,.2),dark,g,0,.04,.25*s);add(new THREE.CylinderGeometry(.068,.058,.16,14,1,true,sg>0?Math.PI:0,Math.PI),hb,b,sg*-.035,.09,0).rotation.z=sg*.12;for(const z of[-.01,.09]){const t=add(new THREE.TorusGeometry(.06,.011,6,14,Math.PI),dark,b,sg*(.02+z),.01+(.09-z)*.45,0);t.rotation.y=Math.PI/2;t.scale.y=1.2-z*5}}}
-  else for(const s of[-1,1]){const k=g.userData.planks[s]=add(plank(.074,.018,1.72,.12,.34,false),top,g,.12*s,.02,.08);add(new THREE.BoxGeometry(.06,.035,.09),dark,k,0,.025,.1);add(new THREE.BoxGeometry(.06,.05,.1),dark,k,0,.03,-.27);
-    const pl=handHold(u,s>0?'L':'R',new THREE.Group());add(new THREE.CylinderGeometry(.007,.005,1.04,8),metal,pl,0,-.5,0);add(new THREE.CylinderGeometry(.016,.014,.15,10),dark,pl,0,.0,0);add(new THREE.CylinderGeometry(.045,.02,.018,14),dark,pl,0,-.95,0)}
+  if(pt)for(const s of[-1,1]){const c=new THREE.Group();c.position.set(s*.1115,.035,-.01);c.rotation.y=s*Math.PI/2;H.add(c);const w=std(0xffffff,{roughness:.5});add(new THREE.BoxGeometry(.05,.017,.004),w,c);add(new THREE.BoxGeometry(.017,.05,.004),w,c)}
+  g.userData.planks={};const sg=(look.stance||P.stance)==='goofy'?1:-1;
+  if(board){const hb=std(0x2a2f36,{side:THREE.DoubleSide,roughness:.4}),pad=std(COLS[G.col][1],{roughness:.6}),D=g.userData.deck=new THREE.Group();D.rotation.order='YXZ';per.rotation.y=sg*Math.PI/2*.94;const pl=plankMesh(G);pl.position.y=.008;D.add(pl);spin.add(D);
+    for(const s of[-1,1]){const b=new THREE.Group();b.position.set(0,.024,.25*s);b.rotation.y=.2*s*sg;D.add(b);add(new THREE.CylinderGeometry(.075,.08,.012,20),dark,b);add(new THREE.BoxGeometry(.23,.014,.1),dark,b,sg*.01,.008);for(const z of[-.055,.055])add(new THREE.BoxGeometry(.17,.05,.008),dark,b,sg*-.02,.03,z);
+      const h=add(new THREE.CylinderGeometry(.072,.06,.2,16,1,true,sg>0?Math.PI:0,Math.PI),hb,b,sg*-.045,.13,0);h.rotation.z=sg*.12;for(const[x,y,q]of[[-.01,.115,1.1],[.085,.05,.75]]){const t=add(new THREE.TorusGeometry(.058,.012,6,16,Math.PI),q>1?pad:dark,b,sg*x,y-.03,0);t.rotation.set(0,Math.PI/2,0);t.scale.set(1,q,2)}}}
+  else for(const s of[-1,1]){const k=g.userData.planks[s]=plankMesh(G);k.position.set(.12*s,.012,.08);spin.add(k);
+    /* binding: toe piece, plate, heel piece with its lever */
+    add(new THREE.BoxGeometry(.058,.012,.44),dark,k,0,.022,-.1);add(new THREE.BoxGeometry(.062,.04,.075),dark,k,0,.045,.1);add(new THREE.CylinderGeometry(.022,.027,.05,12),metal,k,0,.05,.13).rotation.x=1.2;add(new THREE.BoxGeometry(.058,.055,.09),dark,k,0,.05,-.29);add(new THREE.BoxGeometry(.03,.012,.09),metal,k,0,.085,-.33).rotation.x=.5;
+    if(!look.nopoles){const pl=handHold(u,s>0?'L':'R',new THREE.Group());(g.userData.poles||(g.userData.poles=[])).push(pl);add(new THREE.CylinderGeometry(.007,.005,1.04,8),metal,pl,0,-.5,0);add(new THREE.CylinderGeometry(.016,.014,.15,10),dark,pl,0,.0,0);add(new THREE.CylinderGeometry(.045,.02,.018,14),dark,pl,0,-.95,0)}}
   /* drawn after the line, so the line never paints over boots or skis */
   g.traverse(o=>{if(o.material){o.renderOrder=3;[].concat(o.material).forEach(m=>m.transparent=true)}});
-  g.userData.u=u;g.userData.sg=P.stance==='goofy'?1:-1;g.userData.board=board;g.userData.plant={'-1':0,1:0};g.scale.setScalar(P.h/71);return g}
+  Object.assign(g.userData,{u,sg,board,G,spin,per,plant:{'-1':0,1:0},by:0});g.scale.setScalar(P.h/71);return g}
 /* ln: lean into the turn (+ is left), pit: slope pitch, fwd: 0..1 pole plant per side */
+const FPB=1.02;/* your own board is drawn this far ahead, where the camera can see it */
 function poseSkier(r,ln,pit){const U=r.userData,u=U.u,a=Math.abs(ln);
-  if(U.board){r.position.y+=.09*Math.sin(a);const g=-U.sg,s=ln*g,/* + = weight on the heels side */L=v3(),hy=.74-.1*a,bk=-.07;
-    const sp=(p,y)=>Qe(p-s*.3,y*g,0),feet={};for(const k of[-1,1])feet[k>0?'L':'R']={p:v3(.25*k,.145,-.02),pole:v3(.55*k,0,1),q:Qe(.06,.22*k,0)};
-    posePerson(u,{hip:v3(.03*g-pit*.25*g,hy,bk),q:{Pelvis:sp(.22,.12),Spine:sp(.38,.2),Spine1:sp(.46,.34),Spine2:sp(.5,.45),Neck:sp(.3,.85),Head:sp(.12,1.25)},feet,
-      hands:Object.fromEntries([1,-1].map(k=>{const lead=U.fp&&k===g;return[k>0?'L':'R',{p:lead?v3(.86*k,1.24+.08*a,.24-ln*.1):v3(.5*k+.06*g,.93+.1*a,.2),pole:v3(.5*k,-.6,-.6)}]}))});if(U.fp)U.deck.position.z=.62;return}
+  if(U.board){r.position.y+=.09*Math.sin(a);const sg=U.sg,g=-sg,fp=U.fp,s=ln*g,/* + = weight on the heels side */hy=(fp?.66:.74)-.1*a,bk=-.07,sh=fp?FPB:0,D=U.deck,by=U.by||0,ed=Math.abs(by)*.32*(by*sg>0?1:-1)*-sg;
+    /* by: how far the board has swung across the hill. You keep looking downhill, the legs steer it */
+    D.position.set(0,0,sh);D.rotation.set(0,fp?by:0,fp?ed:0);U.spin.rotation.y=fp?0:by;
+    const inv=U.per.quaternion.clone().invert(),dq=D.quaternion.clone(),sp=(p,y,t=0)=>Qe(p-s*.3,y*g,fp?g*t:0),feet={};
+    for(const k of[-1,1])feet[k>0?'L':'R']={p:v3(-sg*.02,.145,-sg*k*.25).applyQuaternion(dq).add(D.position).applyQuaternion(inv),pole:v3(.55*k+(fp?g*.35:0),0,1),q:inv.clone().multiply(dq).multiply(U.per.quaternion).multiply(Qe(.06,.22*k,0))};
+    posePerson(u,{hip:v3((fp?.62:.03)*g-pit*.25*g,hy,bk),q:{Pelvis:sp(.22,.12,.5),Spine:sp(.38,.2,.95),Spine1:sp(.46,.34,1.05),Spine2:sp(.5,.45,.9),Neck:sp(.3,.85),Head:sp(.12,1.25)},feet,
+      hands:Object.fromEntries([1,-1].map(k=>{const lead=fp&&k===g;return[k>0?'L':'R',{p:lead?v3((.8+.05*a)*k,.93+.1*a-.5*(U.duckV||0),.34-ln*g*.12):v3(.5*k+.06*g,.93+.1*a,.2),pole:v3(.5*k,-.6,-.6)}]}))});return}
   const t=.1-.55*pit,hy=.83-.09*a,yaw=-ln*.35,ro=k=>ln*.6*k,sp=(p,k)=>Qe(p+t*.8,yaw*k,ro(k)),feet={},hands={},hip=v3(-ln*.1,hy,-.13+t*.55);
   const torso=Qe(t,yaw,ro(.8));
-  for(const k of[-1,1]){const n=k>0?'L':'R',w=U.plant[k],z=.1*Math.max(0,k*ln),dy=.12*k*Math.tan(ln);const wd=(U.brake||0)*.3;U.planks[k].position.set(k*(.12+wd*.35),.02+dy,(U.fp?.52:.08)+z);U.planks[k].rotation.y=-k*wd;
+  for(const k of[-1,1]){const n=k>0?'L':'R',w=U.plant[k],z=.1*Math.max(0,k*ln),dy=.12*k*Math.tan(ln);const wd=(U.brake||0)*.3;U.planks[k].position.set(k*(.12+wd*.35),.02+dy,(U.fp?.96:.08)+z);U.planks[k].rotation.y=-k*wd;
     feet[n]={p:v3(.12*k,.142+dy,-.045+z),pole:v3(.1*k+ln*.5,0,1),q:new THREE.Quaternion()};
-    const tk=U.tuck||0,ps=U.push||0;hands[n]={p:v3((U.fp?.36:.33)*k*(1-.55*tk),(U.fp?.44:.24)-.03*w+.06*tk-.1*ps,(U.fp?.68:.5)+.13*w-.32*ps).applyQuaternion(torso).add(hip),k:v3((.16-.1*w)*k,-1,-.62+.8*w).normalize(),n:v3(-k,0,.1),pole:v3(.7*k,-.5,-.6)}}
+    const tk=U.tuck||0,ps=U.push||0;hands[n]={p:v3((U.fp?.36:.33)*k*(1-.55*tk),(U.fp?.44:.24)-.03*w+.06*tk-.1*ps,(U.fp?.68:.5)+.13*w-.32*ps).applyQuaternion(torso).add(hip),k:v3((.16-.1*w)*k,-1,-.62+.8*w).normalize(),n:v3(-k,0,.1),pole:v3(.7*k,-.5,-.6)};
+    /* patrol: 1 holds the sled handles at the hips, 2 holds the tail rope */
+    if(U.hold)hands[n]=U.hold===1?{p:v3(.33*k,.8,.05),k:v3(0,.03,-1),n:v3(-k,0,0),pole:v3(.55*k,-.2,-1)}:{p:v3(.05*k,.93+.04*k,.42-.05*k),k:v3(0,-.12,1),n:v3(-k,0,0),pole:v3(k,-.6,-.3)}}
   posePerson(u,{hip,q:{Pelvis:sp(.3,.35),Spine:sp(.5,.6),Spine1:sp(.62,.85),Spine2:sp(.68,1),Neck:sp(.42,.7),Head:sp(.16,.35)},feet,hands})}
 
 /* golfer: one swing number drives everything. -1 top of the backswing, 0 address and impact, 1 finish */

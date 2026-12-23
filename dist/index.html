@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:search" content="A first person ski and golf game on real places. Explore the trail maps of Okemo, Stowe and Vail and the holes of Pebble Beach, Maynard Golf Course and Wayland Country Club, then ski any trail or play any hole at eye level. Built from OpenStreetMap and USGS elevation data, with tips, gates, stars and scores that teach the line.">
-<title>Lineup ski and golf</title>
+<title>The Country Club, ski and golf</title>
 <meta name="description" content="Scout real ski trails and golf holes in first person. Okemo, Stowe, Vail, Pebble Beach, Maynard and Wayland, built from map, elevation and aerial data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.1;text-wrap:balance}
 /* home */
 #home{position:absolute;inset:0;overflow:auto;padding:max(26px,4vh) max(20px,4vw) 40px}
 #home header{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto 22px}#home header h1{font-size:clamp(28px,3.6vw,44px);margin-right:auto;letter-spacing:-.02em}
+@media(max-width:520px){#home header{flex-wrap:wrap}#home h1{width:100%}}
 #home section{max-width:1280px;margin:0 auto 26px}#home h2{font-size:20px;margin-bottom:12px}
 .vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .v{position:relative;border:0;padding:0;text-align:left;border-radius:14px;overflow:hidden;background:#6f8f86;aspect-ratio:5/3.5;color:#fff;isolation:isolate}
@@ -107,7 +108,7 @@ body.cine :is(.hud,#tr,#pads){display:none!important}
 </head>
 <body data-mode="ski">
 <main id="home">
-  <header><h1>Lineup</h1><button type="button" class="btn" id="gearBtn">Your gear</button><button type="button" class="btn" id="profBtn">Your profile</button></header>
+  <header><h1>The Country Club</h1><button type="button" class="btn" id="gearBtn">Your gear</button><button type="button" class="btn" id="profBtn">Your profile</button></header>
   <section><h2>Ski and ride</h2><div class="vs" id="vSki"></div></section>
   <section><h2>Golf</h2><div class="vs" id="vGolf"></div></section>
   <p class="foot">Trails, holes and buildings © OpenStreetMap contributors, ODbL. Elevation and imagery: U.S. Geological Survey. People: Microsoft Rocketbox, MIT. Not affiliated with any resort or club. A game, not a safety guide.</p>
@@ -646,7 +647,7 @@ function paintTop(g,w,h,G){const[B,A,I]=COLS[G.col],r=rng(7+G.art.length*13),rot
     sun(){for(let i=11;i>0;i--){g.fillStyle=i%2?A:B;g.beginPath();g.arc(w/2,h*.2,w*.105*i,0,7);g.fill()}g.fillStyle=A;for(let i=0;i<5;i++)g.fillRect(0,h*(.8+i*.035),w,h*(.018-i*.0028))}};
   g.save();D[G.art]();g.restore();
   /* wordmark, on a clear band so it always reads */
-  g.globalAlpha=.94;g.fillStyle=B;const y0=G.board?.405:.33,y1=G.board?.625:.64;g.fillRect(0,h*y0,w,h*(y1-y0));g.globalAlpha=1;rot('LINEUP',w*(G.board?.42:.5),h*(y0+y1)/2,G.board?w*.29:w*.74,I);if(G.board)rot(G.n.replace(/ (twin|swallowtail)$/,''),w*.73,h*(y0+y1)/2,w*.105,A)}
+  g.globalAlpha=.94;g.fillStyle=B;const y0=G.board?.27:.24,y1=G.board?.75:.73;g.fillRect(0,h*y0,w,h*(y1-y0));g.globalAlpha=1;rot('THE COUNTRY CLUB',w*(G.board?.42:.5),h*(y0+y1)/2,G.board?w*.15:w*.44,I);if(G.board)rot(G.n.replace(/ (twin|swallowtail)$/,''),w*.73,h*(y0+y1)/2,w*.105,A)}
 /* tops are cached: the rack, the side panel and the 3D model share them */
 const TOPS=new Map();function topOf(G){const k=[G.board,G.k,G.col].join();let c=TOPS.get(k);if(!c){const[cv,g]=cnv(G.board?320:112,1024);paintTop(g,cv.width,1024,G);TOPS.set(k,c=cv)}return c}
 /* flat picture, tip up, at a true scale of px per metre. cx is the middle of the ski, y1 the snow line */
@@ -1529,11 +1530,11 @@ const COL={green:'#1f9d55',blue:'#1f5fae',black:'#14181c',double:'#14181c'};
 const mapURL=id=>DATA+id+'-map.jpg';
 
 /* ---------- pages ---------- */
-function home(){app.page='home';app.v=null;document.body.dataset.mode='ski';show('#home',1);show('#venue',0);show('#play',0);show('#load',0);sound.quiet();document.title='Lineup ski and golf';
+function home(){app.page='home';app.v=null;document.body.dataset.mode='ski';show('#home',1);show('#venue',0);show('#play',0);show('#load',0);sound.quiet();document.title='The Country Club, ski and golf';
   const c=v=>`<button type="button" class="v" data-id="${v.id}"><img src="${mapURL(v.id)}" alt="" loading="lazy"><div><b>${v.name}</b><span>${v.tag}</span></div></button>`;$('#vSki').innerHTML=VENUES.filter(v=>v.kind==='ski').map(c).join('');$('#vGolf').innerHTML=VENUES.filter(v=>v.kind==='golf').map(c).join('')}
 const named=J=>J.trails.filter(t=>t.n);
 async function venue(id,sel){const n=++app.token,info=VENUES.find(v=>v.id===id);if(!info)return location.replace('#');let J;try{J=await venueInfo(id)}catch(e){return fail(e,()=>venue(id,sel))}if(n!==app.token)return;
-  const same=app.v===id;app.v=id;app.J=J;app.page='venue';document.body.dataset.mode=J.kind;document.title=`${J.name}, Lineup`;show('#home',0);show('#play',0);show('#load',0);show('#venue',1);sound.quiet();
+  const same=app.v===id;app.v=id;app.J=J;app.page='venue';document.body.dataset.mode=J.kind;document.title=`${J.name}, The Country Club`;show('#home',0);show('#play',0);show('#load',0);show('#venue',1);sound.quiet();
   $('#vName').textContent=info.name;$('#vWhere').textContent=info.where;if(!same){app.filter='all';app.q='';golf.scores=[]}
   if(J.kind==='ski'){const t=J.trails[sel]||J.trails.filter(t=>t.n===J.start).sort((a,b)=>b.len-a.len)[0]||named(J)[0];app.sel=t.id;same||drawMap();skiSide()}else{app.sel=clamp(+sel||0,0,J.holes.length-1);same||drawMap();golfSide()}
   selMap(!same||sel!=null);

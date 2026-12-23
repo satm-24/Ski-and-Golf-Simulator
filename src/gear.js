@@ -55,7 +55,7 @@ function paintTop(g,w,h,G){const[B,A,I]=COLS[G.col],r=rng(7+G.art.length*13),rot
     sun(){for(let i=11;i>0;i--){g.fillStyle=i%2?A:B;g.beginPath();g.arc(w/2,h*.2,w*.105*i,0,7);g.fill()}g.fillStyle=A;for(let i=0;i<5;i++)g.fillRect(0,h*(.8+i*.035),w,h*(.018-i*.0028))}};
   g.save();D[G.art]();g.restore();
   /* wordmark, on a clear band so it always reads */
-  g.globalAlpha=.94;g.fillStyle=B;const y0=G.board?.405:.33,y1=G.board?.625:.64;g.fillRect(0,h*y0,w,h*(y1-y0));g.globalAlpha=1;rot('LINEUP',w*(G.board?.42:.5),h*(y0+y1)/2,G.board?w*.29:w*.74,I);if(G.board)rot(G.n.replace(/ (twin|swallowtail)$/,''),w*.73,h*(y0+y1)/2,w*.105,A)}
+  g.globalAlpha=.94;g.fillStyle=B;const y0=G.board?.27:.24,y1=G.board?.75:.73;g.fillRect(0,h*y0,w,h*(y1-y0));g.globalAlpha=1;rot('THE COUNTRY CLUB',w*(G.board?.42:.5),h*(y0+y1)/2,G.board?w*.15:w*.44,I);if(G.board)rot(G.n.replace(/ (twin|swallowtail)$/,''),w*.73,h*(y0+y1)/2,w*.105,A)}
 /* tops are cached: the rack, the side panel and the 3D model share them */
 const TOPS=new Map();function topOf(G){const k=[G.board,G.k,G.col].join();let c=TOPS.get(k);if(!c){const[cv,g]=cnv(G.board?320:112,1024);paintTop(g,cv.width,1024,G);TOPS.set(k,c=cv)}return c}
 /* flat picture, tip up, at a true scale of px per metre. cx is the middle of the ski, y1 the snow line */

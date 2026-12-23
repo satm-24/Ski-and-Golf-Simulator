@@ -8,11 +8,11 @@ const COL={green:'#1f9d55',blue:'#1f5fae',black:'#14181c',double:'#14181c'};
 const mapURL=id=>DATA+id+'-map.jpg';
 
 /* ---------- pages ---------- */
-function home(){app.page='home';app.v=null;document.body.dataset.mode='ski';show('#home',1);show('#venue',0);show('#play',0);show('#load',0);sound.quiet();document.title='Lineup ski and golf';
+function home(){app.page='home';app.v=null;document.body.dataset.mode='ski';show('#home',1);show('#venue',0);show('#play',0);show('#load',0);sound.quiet();document.title='The Country Club, ski and golf';
   const c=v=>`<button type="button" class="v" data-id="${v.id}"><img src="${mapURL(v.id)}" alt="" loading="lazy"><div><b>${v.name}</b><span>${v.tag}</span></div></button>`;$('#vSki').innerHTML=VENUES.filter(v=>v.kind==='ski').map(c).join('');$('#vGolf').innerHTML=VENUES.filter(v=>v.kind==='golf').map(c).join('')}
 const named=J=>J.trails.filter(t=>t.n);
 async function venue(id,sel){const n=++app.token,info=VENUES.find(v=>v.id===id);if(!info)return location.replace('#');let J;try{J=await venueInfo(id)}catch(e){return fail(e,()=>venue(id,sel))}if(n!==app.token)return;
-  const same=app.v===id;app.v=id;app.J=J;app.page='venue';document.body.dataset.mode=J.kind;document.title=`${J.name}, Lineup`;show('#home',0);show('#play',0);show('#load',0);show('#venue',1);sound.quiet();
+  const same=app.v===id;app.v=id;app.J=J;app.page='venue';document.body.dataset.mode=J.kind;document.title=`${J.name}, The Country Club`;show('#home',0);show('#play',0);show('#load',0);show('#venue',1);sound.quiet();
   $('#vName').textContent=info.name;$('#vWhere').textContent=info.where;if(!same){app.filter='all';app.q='';golf.scores=[]}
   if(J.kind==='ski'){const t=J.trails[sel]||J.trails.filter(t=>t.n===J.start).sort((a,b)=>b.len-a.len)[0]||named(J)[0];app.sel=t.id;same||drawMap();skiSide()}else{app.sel=clamp(+sel||0,0,J.holes.length-1);same||drawMap();golfSide()}
   selMap(!same||sel!=null);

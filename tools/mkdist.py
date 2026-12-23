@@ -8,6 +8,6 @@ def inline(m):
     assert '</script' not in t,m[1]
     return '<script>\n'+t+'\n</script>'
 s,n=re.subn(r'<script src="(src/[\w.]+)"></script>',inline,s)
-assert n==10,n
+assert n==14,n
 for b in ['__d','__shot','127.0.0.1','DBG']: assert b not in s,b
 open('dist/index.html','w').write(s);print('dist ok',n,'scripts',len(s))

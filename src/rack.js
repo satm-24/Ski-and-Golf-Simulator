@@ -1,0 +1,38 @@
+/* =================== GEAR ROOM: pick skis or a board, then set the bend, length and colours =================== */
+const kitName=G=>`${G.n} ${G.board?'board':'skis'}`;
+/* skis are sold in pairs, so they are drawn in pairs */
+function drawKit(g,G,cx,y1,px){if(G.board)return drawFlat(g,G,cx,y1,px);const o=(Math.max(...G.W)/2000+.012)*px;drawFlat(g,G,cx-o,y1,px);drawFlat(g,G,cx+o,y1,px)}
+const hiDPI=(c,w,h)=>{const d=Math.min(3,Math.max(2,devicePixelRatio||1));c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('2d');g.scale(d,d);return g};
+/* side view, bend exaggerated so you can see it. Tail on the left, tip on the right */
+function bendPath(G,x0,w,y0,k,th){const n=56,Y=[];for(let i=0;i<=n;i++)Y.push(riseY(G,i/n,1));const lo=Math.min(...Y),X=i=>(x0+w*i/n).toFixed(1),y=i=>y0-(Y[i]-lo)*k,T=i=>th*(.4+.6*Math.sin(Math.PI*clamp(i/n,.03,.97)));let d='';for(let i=0;i<=n;i++)d+=(i?'L':'M')+X(i)+' '+y(i).toFixed(1);for(let i=n;i>=0;i--)d+='L'+X(i)+' '+(y(i)-T(i)).toFixed(1);return d+'Z'}
+/* current gear, on the venue panel */
+function kitCard(el){const G=gearOf(ski.cfg),W=innerWidth<=560?96:132,H=innerWidth<=560?32:44;el.innerHTML=`<canvas aria-hidden="true"></canvas><span><b>${kitName(G)}</b><small>${G.len} cm, ${profName(G.prof,G.board).toLowerCase()}</small></span><u>Change</u>`;const g=hiDPI(el.firstChild,W,H),px=(W-6)/(G.len/100);g.translate(W/2,H/2);g.rotate(Math.PI/2);drawKit(g,G,0,(W-6)/2,Math.min(px,H/.33))}
+
+/* the view behind the rack: two ridges, a line of firs, a snowbank */
+function rackScene(){const r=rng(11),ridge=(y,a,n,s)=>{let d=`M0 700L0 ${y}`;for(let i=0;i<=n;i++){const x=i/n*1000;d+=`L${x.toFixed(0)} ${(y-a*(.5+.5*Math.sin(i*.9+s))*(.55+.45*r())-(i%2?a*.22:0)).toFixed(0)}`}return d+'L1000 700Z'};
+  let f='';for(let x=-10;x<1010;x+=9+r()*15){const h=34+r()*62,w=h*.17,y=486+14*Math.sin(x*.012)+r()*8;f+=`M${(x-w).toFixed(0)} ${y.toFixed(0)}L${x.toFixed(0)} ${(y-h).toFixed(0)}L${(x+w).toFixed(0)} ${y.toFixed(0)}Z`}
+  $('#gA').innerHTML=`<defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--snow)"/><stop offset="1" stop-color="var(--snow2)"/></linearGradient></defs><path d="${ridge(420,210,17,.4)}" fill="var(--r1)"/><path d="${ridge(470,130,25,2.1)}" fill="var(--r2)"/><path d="${f}" fill="var(--fir)"/><path d="M0 492Q160 462 330 482T660 478T1000 470V700H0Z" fill="url(#gw)"/><path d="M0 560Q240 528 520 552T1000 540V700H0Z" fill="var(--snow)" opacity=".75"/>`}
+
+const tuneSet=(k,v)=>{const c=ski.cfg,g=gearKey(c);c.tune={...c.tune,[g]:{...(c.tune||{})[g],[k]:v}}};
+function rackDraw(){const R=$('#rack'),L=Object.entries(gearList(ski.cfg.board)),b=ski.cfg.board,cur=b?ski.cfg.sb:ski.cfg.sk,small=innerWidth<=900,mL=Math.max(...L.map(e=>e[1].L))*1.042/100,mW=b?.32:.31;
+  /* true scale: as tall as the space allows, as wide as the row allows */
+  /* leave room for the picked pair, which lifts and grows */const hh=small?R.clientHeight-92:(R.clientHeight-innerHeight*.045-64-30)/1.07,px=Math.max(small?95:60,Math.min(hh/mL,small?1e3:(R.clientWidth-60)/L.length/mW-14));R.style.setProperty('--rh',mL*px+'px');
+  R.innerHTML=L.map(([k,s],i)=>`<button type="button" role="radio" data-k="${k}" aria-checked="${k===cur}" tabindex="${k===cur?0:-1}" style="--i:${i}"><canvas aria-hidden="true"></canvas><i class="drift"></i><b><span>${small?s.n.replace(/ (twin|twin tip|swallowtail)$/,''):s.n}</span></b></button>`).join('');
+  L.forEach(([k,s],i)=>{const c={...ski.cfg,[b?'sb':'sk']:k},G=gearOf(c),w=Math.ceil((b?Math.max(...G.W)/1000:Math.max(...G.W)/500+.03)*px)+6,h=Math.ceil(G.len/100*px)+4;drawKit(hiDPI(R.children[i].firstChild,w,h),G,w/2,h-1,px)})}
+function rackPick(k){const c=ski.cfg;c[c.board?'sb':'sk']=k;for(const b of $('#rack').children){const on=b.dataset.k===k;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}gearInfo()}
+function gearInfo(){const c=ski.cfg,G=gearOf(c),bd=G.board;$('#gN').textContent=kitName(G);$('#gL').textContent=G.lv;$('#gX').textContent=G.d;
+  const B=$('#gB');if(!B.children.length)B.innerHTML=TRAITS.map(t=>`<span>${t}</span><i role="img"></i>`).join('');G.b.forEach((v,i)=>{const e=B.children[i*2+1];e.style.setProperty('--v',v.toFixed(1));e.setAttribute('aria-label',`${Math.round(v)} out of 10`)});
+  const V=$('#gV');if(!V.children.length)V.innerHTML='<path d="M0 60H380V74H0Z" fill="var(--chip)"/><path d="M0 60H380" stroke="var(--line)" stroke-width="1.5"/><path id="gVp"/>';const p=$('#gVp');p.setAttribute('d',bendPath(G,14,352,59.5,400,6.5));p.setAttribute('fill',COLS[G.col][0]);p.setAttribute('stroke','rgba(20,30,40,.55)');
+  const ks=Object.keys(PROF).filter(k=>bd||k!=='flat');seg($('#gFb'),ks.map(k=>[k,`<svg viewBox="0 0 52 14" aria-hidden="true"><path d="${bendPath({...G,prof:k},2,48,12.5,75,2.6)}" fill="currentColor"/></svg>${profName(k,bd)}`]),G.prof,v=>{tuneSet('p',v);gearInfo()});$('#gFs').textContent=profName(G.prof,bd);$('#gFx').textContent=PROF[G.prof].s;
+  seg($('#gLb'),[-1,0,1].map(k=>[String(k),LENS[k]]),String(G.ln),v=>{tuneSet('l',+v);rackDraw();gearInfo()});$('#gLn').textContent=G.len+' cm';
+  $('#gSt').hidden=!bd;if(bd)seg($('#gSb'),[['regular','Left, regular'],['goofy','Right, goofy']],P.stance,v=>{P.stance=v;save('lineup.profile',P)});
+  const dots=(el,L,cur,on)=>{el.innerHTML=L.map(([k,a,b])=>`<button type="button" role="radio" data-k="${k}" aria-checked="${k===cur}" aria-label="${cap(k)}" title="${cap(k)}" style="--a:${a};--b:${b||a}"></button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;on(b.dataset.k);el.querySelector(`[data-k=${b.dataset.k}]`).focus()}};
+  dots($('#gC'),Object.entries(COLS).map(([k,v])=>[k,v[0],v[1]]),G.col,k=>{tuneSet('c',k);rackDraw();gearInfo()});dots($('#gJ'),Object.entries(JKT).map(([k,v])=>[k,v[0]]),c.jkt,k=>{c.jkt=k;gearInfo()});saveCfg()}
+function openGear(){const g=$('#gear'),first=!ski.cfg.geared,kind=()=>{const go=()=>{rackDraw();gearInfo();$('#gP').scrollTop=0;const r=$('#rack'),s=r.querySelector('[aria-checked=true]');if(r.scrollWidth>r.clientWidth)r.scrollLeft=s.offsetLeft-r.clientWidth/2+s.offsetWidth/2};g.classList.remove('in');void g.offsetWidth;g.classList.add('in');go();clearTimeout(g.t);g.t=setTimeout(()=>g.classList.remove('in'),1400);
+    /* the lettering on the top sheets needs the web font */document.fonts&&document.fonts.load('800 40px Overpass').then(()=>{if(!openGear.f){openGear.f=1;TOPS.clear();rackDraw()}}).catch(()=>{})};
+  $('#gT').textContent=first?'What are you riding?':'Your gear';$('#gNo').hidden=!first;$('#gA').children.length||rackScene();show('#gear',1);for(const s of['#home','#venue'])$(s).inert=true;seg($('#gK'),[['false','Skis'],['true','Snowboard']],String(!!ski.cfg.board),v=>{ski.cfg.board=v==='true';kind()});kind();$('#rack [aria-checked=true]').focus({preventScroll:true})}
+function closeGear(){ski.cfg.geared=true;saveCfg();show('#gear',0);for(const s of['#home','#venue'])$(s).inert=false;if(app.page==='venue'&&app.J&&app.J.kind==='ski')skiSide();const b=$(app.page==='venue'?'#kit':'#gearBtn');b&&b.focus({preventScroll:true})}
+$('#rack').addEventListener('click',e=>{const b=e.target.closest('button');if(b)rackPick(b.dataset.k)});
+$('#rack').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const C=[...$('#rack').children],i=(C.findIndex(b=>b.getAttribute('aria-checked')==='true')+d+C.length)%C.length;rackPick(C[i].dataset.k);C[i].focus()});
+$('#gOk').onclick=$('#gNo').onclick=closeGear;$('#gear').addEventListener('keydown',e=>e.key==='Escape'&&closeGear());
+addEventListener('resize',()=>{if(!$('#gear').hidden)rackDraw()});
